@@ -53,7 +53,7 @@ function findSecretLikeInput(value: unknown, path: string[], parentKey: string |
   }
 
   for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-    if (SECRET_KEY_PATTERN.test(key)) return { path: [...path, key], reason: "secret-like field name" };
+    if (SECRET_KEY_PATTERN.test(splitCamelCase(key))) return { path: [...path, key], reason: "secret-like field name" };
     const found = findSecretLikeInput(child, [...path, key], key);
     if (found) return found;
   }
@@ -62,5 +62,10 @@ function findSecretLikeInput(value: unknown, path: string[], parentKey: string |
 
 function isKeyishName(key: string | undefined): boolean {
   if (!key) return false;
-  return KEYISH_NAME_PATTERN.test(key) && !HASH_NAME_PATTERN.test(key);
+  return KEYISH_NAME_PATTERN.test(splitCamelCase(key)) && !HASH_NAME_PATTERN.test(key);
+}
+
+/** walletPrivateKey -> wallet_Private_Key, so the word-based name patterns also see camelCase names. */
+function splitCamelCase(key: string): string {
+  return key.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2");
 }

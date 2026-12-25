@@ -1,8 +1,7 @@
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { buildRuntimeConfig } from "./config.js";
-import { allConfigSnippets, configSnippet } from "./configSnippets.js";
-import type { ClientName } from "./cliArgs.js";
+import { buildRuntimeConfig, isNetwork } from "./config.js";
+import { allConfigSnippets, configSnippet, type ClientName } from "./configSnippets.js";
 import type { CliOptions, Network } from "./types.js";
 
 interface SetupOptions {
@@ -49,7 +48,7 @@ async function interactiveOptions(cliOptions: CliOptions): Promise<CliOptions> {
 async function askNetwork(rl: ReturnType<typeof createInterface>): Promise<Network> {
   while (true) {
     const answer = (await rl.question("Network (mainnet/testnet) [mainnet]: ")).trim() || "mainnet";
-    if (answer === "mainnet" || answer === "testnet") return answer;
+    if (isNetwork(answer)) return answer;
     process.stdout.write("Please enter mainnet or testnet.\n");
   }
 }

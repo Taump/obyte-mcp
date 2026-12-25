@@ -1,0 +1,393 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`install > creates the Cursor config when the directory exists 1`] = `
+"# obyte-mcp install
+
+Server name: obyte
+Default network: testnet (each tool still accepts a per-call "network")
+Mode: apply
+
+
+## cursor
+Config file: <HOME>/.cursor/mcp.json
+Added server "obyte". Restart cursor to load it.
+
+## Summary
+ok   cursor: added in <HOME>/.cursor/mcp.json
+
+Restart cursor to load the server, then verify with:
+  npx -y obyte-mcp doctor
+"
+`;
+
+exports[`install > describes the JSON edit for Cursor in dry-run mode without touching disk 1`] = `
+"# obyte-mcp install
+
+Server name: obyte
+Default network: mainnet (each tool still accepts a per-call "network")
+Mode: dry run (no changes will be made)
+
+
+## cursor
+Config file: <HOME>/.cursor/mcp.json
+Would add server "obyte":
+  {"command":"npx","args":["-y","obyte-mcp"]}
+
+## Summary
+dry  cursor: would edit <HOME>/.cursor/mcp.json
+"
+`;
+
+exports[`install > merges into an existing Cursor config, keeps other keys and backs the file up 1`] = `
+"# obyte-mcp install
+
+Server name: obyte
+Default network: mainnet (each tool still accepts a per-call "network")
+Mode: apply
+
+
+## cursor
+Config file: <HOME>/.cursor/mcp.json
+Backed up existing config to <HOME>/.cursor/mcp.json.bak
+Updated server "obyte". Restart cursor to load it.
+
+## Summary
+ok   cursor: updated in <HOME>/.cursor/mcp.json
+
+Restart cursor to load the server, then verify with:
+  npx -y obyte-mcp doctor
+"
+`;
+
+exports[`install > only acts on detected clients when no client is targeted 1`] = `
+"# obyte-mcp install
+
+Server name: obyte
+Default network: mainnet (each tool still accepts a per-call "network")
+Mode: dry run (no changes will be made)
+
+
+## cursor
+Config file: <HOME>/.cursor/mcp.json
+Would add server "obyte":
+  {"command":"npx","args":["-y","obyte-mcp"]}
+
+## Summary
+skip vscode: not installed on this machine
+dry  cursor: would edit <HOME>/.cursor/mcp.json
+skip codex: not installed on this machine
+skip claude-desktop: not installed on this machine
+skip claude-code: not installed on this machine
+"
+`;
+
+exports[`install > prints manual steps when the Cursor config directory does not exist 1`] = `
+"# obyte-mcp install
+
+Server name: obyte
+Default network: mainnet (each tool still accepts a per-call "network")
+Mode: apply
+
+
+## cursor
+Config file: <HOME>/.cursor/mcp.json
+cursor config directory does not exist. Is cursor installed? Add this manually:
+
+Edit \`~/.cursor/mcp.json\` (global) or \`.cursor/mcp.json\` (this project) and restart Cursor:
+
+\`\`\`json
+{
+  "mcpServers": {
+    "obyte": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "obyte-mcp"
+      ]
+    }
+  }
+}
+\`\`\`
+
+## Summary
+note cursor: config dir not found; printed manual steps
+"
+`;
+
+exports[`install > prints the CLI command for CLI-registered clients in dry-run mode 1`] = `
+"# obyte-mcp install
+
+Server name: my obyte
+Default network: testnet (each tool still accepts a per-call "network")
+Mode: dry run (no changes will be made)
+
+
+## claude-code
+Would run:
+  claude mcp add --transport stdio 'my obyte' -- npx -y obyte-mcp --network testnet --testnet-hub https://t.example/api
+
+## Summary
+dry  claude-code: would run \`claude\`
+# obyte-mcp install
+
+Server name: my obyte
+Default network: testnet (each tool still accepts a per-call "network")
+Mode: dry run (no changes will be made)
+
+
+## codex
+Would run:
+  codex mcp add 'my obyte' -- npx -y obyte-mcp --network testnet --testnet-hub https://t.example/api
+
+## Summary
+dry  codex: would run \`codex\`
+# obyte-mcp install
+
+Server name: my obyte
+Default network: testnet (each tool still accepts a per-call "network")
+Mode: dry run (no changes will be made)
+
+
+## vscode
+Would run:
+  code --add-mcp '{"name":"my obyte","command":"npx","args":["-y","obyte-mcp","--network","testnet","--testnet-hub","https://t.example/api"]}'
+
+## Summary
+dry  vscode: would run \`code\`
+"
+`;
+
+exports[`install > skips undetected clients and prints manual snippets when nothing is installed 1`] = `
+"# obyte-mcp install
+
+Server name: obyte
+Default network: mainnet (each tool still accepts a per-call "network")
+Mode: apply
+
+
+## Summary
+skip vscode: not installed on this machine
+skip cursor: not installed on this machine
+skip codex: not installed on this machine
+skip claude-desktop: not installed on this machine
+skip claude-code: not installed on this machine
+
+No supported MCP client was detected. Install one, or add the server by hand:
+
+## VS Code
+
+Add to \`.vscode/mcp.json\` (workspace) or your user \`settings.json\` under \`"mcp"\`:
+
+\`\`\`json
+{
+  "servers": {
+    "obyte": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "obyte-mcp"
+      ]
+    }
+  }
+}
+\`\`\`
+
+Or register it from a terminal:
+
+\`\`\`bash
+code --add-mcp '{"name":"obyte","command":"npx","args":["-y","obyte-mcp"]}'
+\`\`\`
+
+## Cursor
+
+Edit \`~/.cursor/mcp.json\` (global) or \`.cursor/mcp.json\` (this project) and restart Cursor:
+
+\`\`\`json
+{
+  "mcpServers": {
+    "obyte": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "obyte-mcp"
+      ]
+    }
+  }
+}
+\`\`\`
+
+## Codex CLI
+
+Add to \`~/.codex/config.toml\`:
+
+\`\`\`toml
+[mcp_servers.obyte]
+command = "npx"
+args = ["-y", "obyte-mcp"]
+\`\`\`
+
+Or register it from a terminal (newer Codex CLI):
+
+\`\`\`bash
+codex mcp add obyte -- npx -y obyte-mcp
+\`\`\`
+
+## Claude Desktop
+
+Edit \`claude_desktop_config.json\` and restart Claude Desktop:
+
+\`\`\`json
+{
+  "mcpServers": {
+    "obyte": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "obyte-mcp"
+      ]
+    }
+  }
+}
+\`\`\`
+
+## Claude Code
+
+\`\`\`bash
+claude mcp add --transport stdio obyte -- npx -y obyte-mcp
+\`\`\`
+
+The \`--\` before \`npx\` is required. Without it, Claude Code can parse server flags as Claude flags.
+
+"
+`;
+
+exports[`setup --print-only > prints one client's snippet with the resolved overrides 1`] = `
+"# obyte-mcp setup
+
+This one server serves both networks. Every tool takes an optional "network"; it defaults to the network below.
+
+Default network: testnet
+Mainnet hub: https://obyte.org/api
+Testnet hub: https://x.example/api
+Mainnet token registry: O6H6ZIFI57X3PLTYHOCVYPP5A553CYFQ
+Testnet token registry: REG
+
+To apply automatically instead of copying, run: obyte-mcp install
+
+Add to \`~/.codex/config.toml\`:
+
+\`\`\`toml
+[mcp_servers.obyte]
+command = "npx"
+args = ["-y", "obyte-mcp", "--network", "testnet", "--testnet-hub", "https://x.example/api", "--testnet-token-registry", "REG"]
+\`\`\`
+
+Or register it from a terminal (newer Codex CLI):
+
+\`\`\`bash
+codex mcp add obyte -- npx -y obyte-mcp --network testnet --testnet-hub https://x.example/api --testnet-token-registry REG
+\`\`\`
+"
+`;
+
+exports[`setup --print-only > prints the header and every client snippet 1`] = `
+"# obyte-mcp setup
+
+This one server serves both networks. Every tool takes an optional "network"; it defaults to the network below.
+
+Default network: mainnet
+Mainnet hub: https://obyte.org/api
+Testnet hub: https://testnet.obyte.org/api
+Mainnet token registry: O6H6ZIFI57X3PLTYHOCVYPP5A553CYFQ
+Testnet token registry: (not configured)
+
+To apply automatically instead of copying, run: obyte-mcp install
+
+## VS Code
+
+Add to \`.vscode/mcp.json\` (workspace) or your user \`settings.json\` under \`"mcp"\`:
+
+\`\`\`json
+{
+  "servers": {
+    "obyte": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "obyte-mcp"
+      ]
+    }
+  }
+}
+\`\`\`
+
+Or register it from a terminal:
+
+\`\`\`bash
+code --add-mcp '{"name":"obyte","command":"npx","args":["-y","obyte-mcp"]}'
+\`\`\`
+
+## Cursor
+
+Edit \`~/.cursor/mcp.json\` (global) or \`.cursor/mcp.json\` (this project) and restart Cursor:
+
+\`\`\`json
+{
+  "mcpServers": {
+    "obyte": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "obyte-mcp"
+      ]
+    }
+  }
+}
+\`\`\`
+
+## Codex CLI
+
+Add to \`~/.codex/config.toml\`:
+
+\`\`\`toml
+[mcp_servers.obyte]
+command = "npx"
+args = ["-y", "obyte-mcp"]
+\`\`\`
+
+Or register it from a terminal (newer Codex CLI):
+
+\`\`\`bash
+codex mcp add obyte -- npx -y obyte-mcp
+\`\`\`
+
+## Claude Desktop
+
+Edit \`claude_desktop_config.json\` and restart Claude Desktop:
+
+\`\`\`json
+{
+  "mcpServers": {
+    "obyte": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "obyte-mcp"
+      ]
+    }
+  }
+}
+\`\`\`
+
+## Claude Code
+
+\`\`\`bash
+claude mcp add --transport stdio obyte -- npx -y obyte-mcp
+\`\`\`
+
+The \`--\` before \`npx\` is required. Without it, Claude Code can parse server flags as Claude flags.
+
+"
+`;

@@ -1,13 +1,25 @@
-import { MAINNET_TOKEN_REGISTRY_ADDRESS } from "./constants.js";
+import { BASE_DECIMALS, MAINNET_TOKEN_REGISTRY_ADDRESS } from "./constants.js";
 import { ObyteMcpError } from "./errors.js";
+import { isPlainObject } from "./jsonUtils.js";
 
 export interface AaStateVarsReader {
   getAaStateVars(address: string, varPrefix?: string, from?: string, to?: string): Promise<unknown>;
 }
 
 export interface SymbolOptions {
+  /** The registry configured for the network; undefined when the network has none. */
   configuredRegistryAddress?: string | undefined;
+  /** A per-call registry that takes precedence over the configured one. */
   tokenRegistryAddress?: string | undefined;
+}
+
+export interface ResolvedAsset {
+  input: string;
+  /** null when the input is a symbol the registry does not know. */
+  asset: string | null;
+  symbol: string | null;
+  decimals: number | null;
+  note?: string;
 }
 
 /** Registry symbols are uppercase by convention; asset ids are base64 and case-sensitive. */
@@ -54,7 +66,7 @@ export async function getDecimalsBySymbolOrAsset(client: AaStateVarsReader, symb
   return decimalsForAsset(client, asset, tokenRegistryAddress, symbolOrAsset);
 }
 
-export async function resolveAsset(client: AaStateVarsReader, value: string, options: SymbolOptions = {}): Promise<unknown> {
+export async function resolveAsset(client: AaStateVarsReader, value: string, options: SymbolOptions = {}): Promise<ResolvedAsset> {
   const alias = baseAlias(value);
   if (alias) {
     return { input: value, asset: "base", symbol: alias.symbol, decimals: alias.decimals };
@@ -111,7 +123,7 @@ async function decimalsForAsset(client: AaStateVarsReader, asset: string, tokenR
 
 async function readRegistryVar(client: AaStateVarsReader, tokenRegistryAddress: string, varName: string): Promise<unknown> {
   const stateVars = await client.getAaStateVars(tokenRegistryAddress, varName);
-  return isRecord(stateVars) ? stateVars[varName] : undefined;
+  return isPlainObject(stateVars) ? stateVars[varName] : undefined;
 }
 
 /** Base-asset aliases are case-insensitive and never touch the registry. */
@@ -119,7 +131,7 @@ function baseAlias(value: string): { symbol: string; decimals: number } | undefi
   switch (value.trim().toUpperCase()) {
     case "BASE":
     case "GBYTE":
-      return { symbol: "GBYTE", decimals: 9 };
+      return { symbol: "GBYTE", decimals: BASE_DECIMALS };
     case "MBYTE":
       return { symbol: "MBYTE", decimals: 6 };
     case "KBYTE":
@@ -140,8 +152,4 @@ function requireRegistry(options: SymbolOptions): string {
     );
   }
   return tokenRegistryAddress;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
 }

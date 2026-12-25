@@ -10,13 +10,13 @@ const boundedJson = jsonValue.refine((value) => jsonByteLength(value) <= MAX_JSO
   message: `JSON payload must not exceed ${MAX_JSON_PAYLOAD_BYTES} bytes`
 });
 
-export const stringValue = z.string().min(1).max(4096);
-export const address = z.string().min(1).max(128);
-export const unit = z.string().min(1).max(128);
-export const asset = z.string().min(1).max(128);
-export const symbol = z.string().min(1).max(64);
-export const varPrefix = z.string().min(1).max(128);
-export const optionalRegistry = z.string().min(1).max(128).optional();
+const stringValue = z.string().min(1).max(4096);
+const address = z.string().min(1).max(128);
+const unit = z.string().min(1).max(128);
+const asset = z.string().min(1).max(128);
+const symbol = z.string().min(1).max(64);
+const varPrefix = z.string().min(1).max(128);
+const optionalRegistry = z.string().min(1).max(128).optional();
 
 /**
  * Every tool accepts an optional `network`. When omitted the server uses the
@@ -26,7 +26,6 @@ export const optionalRegistry = z.string().min(1).max(128).optional();
 export const networkField = z.enum(["mainnet", "testnet"]).optional();
 
 export const networkOnlySchema = z.object({ network: networkField }).strict();
-export const emptySchema = z.object({}).strict();
 export const networkInfoSchema = networkOnlySchema;
 export const getWitnessesSchema = z.object({ network: networkField, update: z.boolean().optional().default(false) }).strict();
 export const getJointSchema = z.object({ network: networkField, unit }).strict();
@@ -121,5 +120,25 @@ export const portfolioSummarySchema = z
     addresses: z.array(address).min(1).max(20),
     token_registry_address: optionalRegistry,
     resolve_symbols: z.boolean().optional().default(true)
+  })
+  .strict();
+
+export const detectChangeSchema = z.object({ network: networkField, unit }).strict();
+export const traceOriginSchema = z
+  .object({
+    network: networkField,
+    unit: unit.optional(),
+    address: address.optional(),
+    max_hops: z.number().int().min(1).max(50).optional().default(25)
+  })
+  .strict()
+  .refine((value) => Boolean(value.unit) !== Boolean(value.address), { message: "Provide exactly one of unit or address" });
+export const clusterWalletSchema = z
+  .object({
+    network: networkField,
+    address,
+    max_addresses: z.number().int().min(2).max(200).optional().default(50),
+    min_confidence: z.enum(["strong", "likely"]).optional().default("strong"),
+    include_balances: z.boolean().optional().default(true)
   })
   .strict();

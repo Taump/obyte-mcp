@@ -73,6 +73,9 @@ Prefer recommended composite tools for agent-facing tasks:
 - obyte_get_asset_holders
 - obyte_prepare_aa_dry_run
 - obyte_get_portfolio_summary
+- obyte_detect_change
+- obyte_trace_origin
+- obyte_cluster_wallet
 
 Use raw hub tools only when the user asks for exact hub API data or a composite tool does not expose the needed shape.
 
@@ -105,6 +108,7 @@ This server serves both mainnet and testnet. Every tool accepts an optional \`ne
 - Dry-run an AA trigger on testnet: call \`obyte_prepare_aa_dry_run\` with \`"network":"testnet"\`. Convert amounts to smallest units first.
 - Summarize AA state: use \`obyte_analyze_aa\` with a narrow \`state_var_prefix\`.
 - See who holds an asset: use \`obyte_get_asset_holders\` (top holders with display amounts); \`explorer_asset_url\` gives the browsable page.
+- Find who really sent a payment: use \`obyte_trace_origin\` with the unit. Multi-address wallets pay from one-time change addresses. Report the confidence; links are probable, not proven.
 - Check which networks/hubs are active: use \`obyte_get_network_info\`.
 `
   },

@@ -355,6 +355,22 @@ Use these first for agent-facing tasks. All accept an optional `network`.
 - `obyte_prepare_aa_dry_run`: validates and dry-runs an AA trigger.
 - `obyte_get_portfolio_summary`: balances for up to 20 addresses with `totals_by_asset` display totals.
 
+## Wallet Tracing Tools
+
+Wallets that are not single-address send the change of every payment to a new address, then pay from
+it, so the sender you see is often temporary. These tools see through that:
+
+- `obyte_detect_change`: which output of a unit is the sender's change and which are real payments.
+- `obyte_trace_origin`: walks the chain of change addresses from a received `unit` (or an `address`)
+  back to the wallet's permanent address, with evidence for every hop and who funds that wallet.
+- `obyte_cluster_wallet`: addresses that probably belong to the same wallet, and their total balance.
+
+The ledger does not record wallets, so links are inferred from how Obyte wallets build transactions:
+the headers commission recipient, non-round amounts, never-used addresses, and matching definitions.
+Results carry a `confidence` and are probable, not proven; only a signed message proves ownership.
+Analysis stops after 45 seconds or 300 hub requests and then returns a partial result with
+`complete: false` and a `stop_reason`. Addresses with more than 2000 units cannot be explored.
+
 ## Raw Hub Tools
 
 Advanced tools that mirror Obyte hub/client methods (each accepts an optional `network`):
@@ -691,7 +707,7 @@ Project structure:
 - `src/config.ts`: dual-network runtime config and URL policy
 - `src/server.ts`: stdio MCP runtime (one hub client per network)
 - `src/obyteClient.ts`: Obyte hub HTTP client
-- `src/tools.ts`: MCP tool registration and per-call network routing
+- `src/tools/`: MCP tools by family (`composite.ts`, `hub.ts`, `symbols.ts`), plus registration and per-call network routing (`register.ts`)
 - `src/install.ts`: client CLI installer / Claude Desktop config writer
 - `src/configSnippets.ts`: per-client config and command builders
 - `src/resources.ts`, `src/prompts.ts`, `src/symbols.ts`, `src/schemas.ts`

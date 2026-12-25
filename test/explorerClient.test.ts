@@ -30,8 +30,13 @@ function notFoundPayload(): unknown[] {
   return [{ data: 1 }, ["ShallowReactive", 2], { "asset:NOPE": 3 }, { notFound: 4, testnet: 5 }, true, false];
 }
 
+/** The explorer embeds its data in the page rather than serving it as JSON. */
+function explorerPage(payload: unknown): string {
+  return `<!DOCTYPE html><html><body><script type="application/json" data-nuxt-data="nuxt-app" data-ssr="true" id="__NUXT_DATA__">${JSON.stringify(payload)}</script></body></html>`;
+}
+
 function fetchReturning(payload: unknown): typeof fetch {
-  return vi.fn(async () => new Response(JSON.stringify(payload), { status: 200 })) as unknown as typeof fetch;
+  return vi.fn(async () => new Response(explorerPage(payload), { status: 200 })) as unknown as typeof fetch;
 }
 
 describe("decodeNuxtPayload", () => {
@@ -52,7 +57,7 @@ describe("fetchAssetHolders", () => {
   it("returns holders with display balances for a registered token", async () => {
     const fetchMock = fetchReturning(tokenPayload());
     const result = await fetchAssetHolders({ network: "mainnet", value: "TOK", limit: 20, timeoutMs: 5000, fetchImpl: fetchMock });
-    expect(fetchMock).toHaveBeenCalledWith("https://explorer.obyte.org/asset/TOK/_payload.json", expect.anything());
+    expect(fetchMock).toHaveBeenCalledWith("https://explorer.obyte.org/asset/TOK", expect.anything());
     expect(result.name).toBe("TOK");
     expect(result.decimals).toBe(4);
     expect(result.asset).toBe("ASSETID+BASE64/CHARS=");
@@ -83,7 +88,7 @@ describe("fetchAssetHolders", () => {
     (payload as unknown[])[4] = "bytes";
     const fetchMock = fetchReturning(payload);
     const result = await fetchAssetHolders({ network: "testnet", value: "base", limit: 5, timeoutMs: 5000, fetchImpl: fetchMock });
-    expect(fetchMock).toHaveBeenCalledWith("https://testnetexplorer.obyte.org/asset/GBYTE/_payload.json", expect.anything());
+    expect(fetchMock).toHaveBeenCalledWith("https://testnetexplorer.obyte.org/asset/GBYTE", expect.anything());
     expect(result.name).toBe("GBYTE");
     expect(result.decimals).toBe(9);
     expect(result.holders[0]!.display_balance).toBe("0.1");
@@ -101,6 +106,31 @@ describe("fetchAssetHolders", () => {
       /HTTP 502/
     );
   });
+
+  it("reports a page without asset data as NETWORK_ERROR", async () => {
+    // Regression: the app shell used to surface as INTERNAL_ERROR "Unexpected token '<'".
+    for (const body of ["<!DOCTYPE html><html></html>", '<script id="__NUXT_DATA__">{oops</script>']) {
+      const fetchImpl = vi.fn(async () => new Response(body, { status: 200 })) as unknown as typeof fetch;
+      await expect(fetchAssetHolders({ network: "mainnet", value: "TOK", limit: 20, timeoutMs: 5000, fetchImpl })).rejects.toMatchObject({
+        code: "NETWORK_ERROR"
+      });
+    }
+  });
+
+  it("times out when the body stalls after the headers", async () => {
+    const fetchImpl = (async (_url: unknown, init: { signal: AbortSignal }) => ({
+      ok: true,
+      status: 200,
+      text: () =>
+        new Promise((_resolve, reject) => {
+          init.signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+        })
+    })) as unknown as typeof fetch;
+    await expect(fetchAssetHolders({ network: "mainnet", value: "TOK", limit: 20, timeoutMs: 20, fetchImpl })).rejects.toMatchObject({
+      code: "TIMEOUT"
+    });
+  });
+
   it("matches the requested asset case-insensitively when the explorer normalizes the key", async () => {
     const payload = tokenPayload();
     // Two asset entries, so a blind "first asset entry" pick would be wrong.

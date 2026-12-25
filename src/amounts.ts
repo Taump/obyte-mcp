@@ -1,19 +1,12 @@
-import { MAINNET_EXPLORER, TESTNET_EXPLORER } from "./constants.js";
+import { BASE_DECIMALS } from "./constants.js";
+import { assetExplorerUrl } from "./explorerUrls.js";
 import { isPlainObject } from "./jsonUtils.js";
 import { getDecimalsBySymbolOrAsset, getSymbolByAsset } from "./symbols.js";
 import type { AaStateVarsReader, SymbolOptions } from "./symbols.js";
 import type { Network } from "./types.js";
 
-export const BASE_DECIMALS = 9;
-
 export const AMOUNTS_NOTE =
   "Raw on-ledger amounts are integers in the asset's smallest units. display_total is already divided by 10^decimals; present display values to users, never raw integers. base is GBYTE with 9 decimals. explorer_asset_url lists the asset's description and holders (explorer amounts are already in display units).";
-
-/** Explorer page listing an asset's description and holders. */
-export function assetExplorerUrl(network: Network, symbolOrAsset: string): string {
-  const base = network === "testnet" ? TESTNET_EXPLORER : MAINNET_EXPLORER;
-  return `${base}/asset/${encodeURIComponent(symbolOrAsset)}`;
-}
 
 export interface AssetAmountSummary {
   asset: string;

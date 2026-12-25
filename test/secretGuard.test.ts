@@ -11,6 +11,16 @@ describe("secret guard", () => {
     expect(() => assertNoSecrets({ passphrase: "abc" })).toThrow(/Secret-like input/);
   });
 
+  it("rejects secret-like camelCase names", () => {
+    for (const key of ["walletPrivateKey", "privateKey", "myMnemonic", "userSeedPhrase", "walletSeed", "accountXprv"]) {
+      expect(() => assertNoSecrets({ trigger: { [key]: "abc" } }), key).toThrow(/Secret-like input/);
+    }
+    expect(() => assertNoSecrets({ signingKey: "a".repeat(64) })).toThrow(/Secret-like input/);
+    for (const key of ["secretHash", "seedling", "monkey", "keyHash"]) {
+      expect(() => assertNoSecrets({ [key]: "a".repeat(64) }), key).not.toThrow();
+    }
+  });
+
   it("rejects key material by value", () => {
     expect(() => assertNoSecrets({ data: "xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRk4stbPy6cq3jPPqjiChkVvvNKmPGJxWUtg6LnF5kejMRNNU3TGtRBeJgk33yuGBxrMPHi" })).toThrow(
       /Secret-like input/

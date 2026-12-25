@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildRuntimeConfig } from "../src/config.js";
 import { ObyteHttpClient, toClientConfig } from "../src/obyteClient.js";
-import { registerObyteTools } from "../src/tools.js";
+import { registerObyteTools } from "../src/tools/index.js";
 import type { CliOptions, Network, RuntimeConfig } from "../src/types.js";
 
 /**

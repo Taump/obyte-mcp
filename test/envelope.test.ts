@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createToolContext, envelopeToText, successEnvelope } from "../src/envelope.js";
-import { buildRuntimeConfig, envelopeConfig } from "../src/config.js";
+import { createToolContext, envelopeConfig, envelopeToText, successEnvelope } from "../src/envelope.js";
+import { buildRuntimeConfig } from "../src/config.js";
 
 describe("envelope", () => {
   it("adds stable meta for the resolved network", () => {

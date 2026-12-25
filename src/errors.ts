@@ -1,3 +1,4 @@
+import { isAbortError } from "./http.js";
 import type { ErrorCode } from "./types.js";
 
 export class ObyteMcpError extends Error {
@@ -14,11 +15,7 @@ export class ObyteMcpError extends Error {
 
 export function toObyteMcpError(error: unknown): ObyteMcpError {
   if (error instanceof ObyteMcpError) return error;
-  if (error instanceof Error) {
-    if (error.name === "AbortError") {
-      return new ObyteMcpError("TIMEOUT", "Hub request timed out");
-    }
-    return new ObyteMcpError("INTERNAL_ERROR", error.message);
-  }
+  if (isAbortError(error)) return new ObyteMcpError("TIMEOUT", "Hub request timed out");
+  if (error instanceof Error) return new ObyteMcpError("INTERNAL_ERROR", error.message);
   return new ObyteMcpError("INTERNAL_ERROR", "Unknown internal error");
 }

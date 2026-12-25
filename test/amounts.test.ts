@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { assetExplorerUrl, collectAssetTotals, formatAmount, summarizeBalanceAmounts } from "../src/amounts.js";
+import { collectAssetTotals, formatAmount, summarizeBalanceAmounts } from "../src/amounts.js";
+import { assetExplorerUrl } from "../src/explorerUrls.js";
 
 const ASSET = "ASSET123456789012345678901234567890123456789";
 

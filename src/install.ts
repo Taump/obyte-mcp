@@ -1,11 +1,20 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { buildRuntimeConfig } from "./config.js";
-import { CLIENT_NAMES, type ClientName } from "./cliArgs.js";
-import { DEFAULT_SERVER_NAME, allConfigSnippets, configSnippet, installInvocation, serverEntry } from "./configSnippets.js";
+import {
+  CLIENT_NAMES,
+  DEFAULT_SERVER_NAME,
+  allConfigSnippets,
+  clientCliCommand,
+  configSnippet,
+  installInvocation,
+  serverEntry,
+  type ClientName
+} from "./configSnippets.js";
 import { ObyteMcpError } from "./errors.js";
+import { isPlainObject } from "./jsonUtils.js";
 import type { CliOptions, RuntimeConfig } from "./types.js";
 
 interface InstallOptions {
@@ -70,9 +79,9 @@ function reportSummary(results: StepResult[], config: RuntimeConfig, serverName:
   }
 }
 
-/** Clients configured by writing a JSON file rather than by running their own CLI. */
+/** Clients without a registration CLI are configured by writing their JSON config file. */
 function usesJsonConfigFile(client: ClientName): boolean {
-  return client === "claude-desktop" || client === "cursor";
+  return clientCliCommand(client) === undefined;
 }
 
 function jsonConfigPath(client: ClientName): string {
@@ -80,17 +89,9 @@ function jsonConfigPath(client: ClientName): string {
 }
 
 /** A client counts as installed when its CLI is on PATH or its config directory exists. */
-export function isClientInstalled(client: ClientName): boolean {
-  if (usesJsonConfigFile(client)) return existsSync(dirname(jsonConfigPath(client)));
-  const command = clientCommand(client);
-  return command !== undefined && isCommandAvailable(command);
-}
-
-function clientCommand(client: ClientName): string | undefined {
-  if (client === "claude-code") return "claude";
-  if (client === "codex") return "codex";
-  if (client === "vscode") return "code";
-  return undefined;
+function isClientInstalled(client: ClientName): boolean {
+  const command = clientCliCommand(client);
+  return command === undefined ? existsSync(dirname(jsonConfigPath(client))) : isCommandAvailable(command);
 }
 
 /**
@@ -136,8 +137,7 @@ function installViaCli(client: ClientName, config: RuntimeConfig, serverName: st
 
 function installJsonClient(client: ClientName, config: RuntimeConfig, serverName: string, dryRun: boolean): StepResult {
   const path = jsonConfigPath(client);
-  const entry = serverEntry(config);
-  const serverConfig = { command: entry.command, args: entry.args };
+  const serverConfig = serverEntry(config);
 
   out(`\n## ${client}`);
   out(`Config file: ${path}`);
@@ -147,8 +147,7 @@ function installJsonClient(client: ClientName, config: RuntimeConfig, serverName
     return { client, status: "dry-run", detail: `would edit ${path}` };
   }
 
-  const dir = dirname(path);
-  if (!existsSync(dir)) {
+  if (!existsSync(dirname(path))) {
     out(`${client} config directory does not exist. Is ${client} installed? Add this manually:\n`);
     out(configSnippet(client, config, serverName));
     return { client, status: "printed", detail: "config dir not found; printed manual steps" };
@@ -157,18 +156,17 @@ function installJsonClient(client: ClientName, config: RuntimeConfig, serverName
   let root: Record<string, unknown> = {};
   if (existsSync(path)) {
     const raw = readFileSync(path, "utf8");
+    let parsed: unknown;
     try {
-      const parsed = raw.trim() ? JSON.parse(raw) : {};
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) root = parsed as Record<string, unknown>;
-      else return failWithSnippet(client, config, serverName, `existing config is not a JSON object: ${path}`);
+      parsed = raw.trim() ? JSON.parse(raw) : {};
     } catch {
       return failWithSnippet(client, config, serverName, `existing config is not valid JSON: ${path}`);
     }
+    if (!isPlainObject(parsed)) return failWithSnippet(client, config, serverName, `existing config is not a JSON object: ${path}`);
+    root = parsed;
     const backup = `${path}.bak`;
     copyFileSync(path, backup);
     out(`Backed up existing config to ${backup}`);
-  } else {
-    mkdirSync(dir, { recursive: true });
   }
 
   const servers = (root.mcpServers && typeof root.mcpServers === "object" ? root.mcpServers : {}) as Record<string, unknown>;
@@ -196,25 +194,24 @@ interface CliRun {
 function runCli(command: string, args: string[]): CliRun {
   if (process.platform === "win32") return runCliWindows(command, args);
   const result = spawnSync(command, args, { stdio: "inherit" });
-  if (result.error) {
-    if ((result.error as NodeJS.ErrnoException).code === "ENOENT") {
-      return { ok: false, missing: true, message: `${command} not found on PATH` };
-    }
-    return { ok: false, missing: false, message: result.error.message };
+  if ((result.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT") {
+    return { ok: false, missing: true, message: `${command} not found on PATH` };
   }
-  if (result.status === 0) return { ok: true, missing: false, message: "ok" };
-  return { ok: false, missing: false, message: `exited with code ${result.status ?? "unknown"}` };
+  return toCliRun(result);
 }
 
 function runCliWindows(command: string, args: string[]): CliRun {
   // npm-installed CLIs (claude, code, codex) are .cmd shims on Windows; modern Node
-  // refuses to spawn them without a shell (CVE-2024-27980). Probe with where.exe,
-  // then run through the shell with cmd-style quoting.
+  // refuses to spawn them without a shell (CVE-2024-27980). Look the command up on
+  // PATH first, then run it through the shell with cmd-style quoting.
   if (!isCommandAvailable(command)) {
     return { ok: false, missing: true, message: `${command} not found on PATH` };
   }
   const line = [command, ...args.map(quoteForCmd)].join(" ");
-  const result = spawnSync(line, { stdio: "inherit", shell: true });
+  return toCliRun(spawnSync(line, { stdio: "inherit", shell: true }));
+}
+
+function toCliRun(result: { error?: Error; status: number | null }): CliRun {
   if (result.error) return { ok: false, missing: false, message: result.error.message };
   if (result.status === 0) return { ok: true, missing: false, message: "ok" };
   return { ok: false, missing: false, message: `exited with code ${result.status ?? "unknown"}` };
@@ -225,11 +222,11 @@ function quoteForCmd(value: string): string {
   return `"${value.replace(/"/g, '\\"')}"`;
 }
 
-export function cursorConfigPath(): string {
+function cursorConfigPath(): string {
   return join(homedir(), ".cursor", "mcp.json");
 }
 
-export function claudeDesktopConfigPath(): string {
+function claudeDesktopConfigPath(): string {
   const home = homedir();
   if (process.platform === "darwin") return join(home, "Library", "Application Support", "Claude", "claude_desktop_config.json");
   if (process.platform === "win32") return join(process.env.APPDATA ?? join(home, "AppData", "Roaming"), "Claude", "claude_desktop_config.json");

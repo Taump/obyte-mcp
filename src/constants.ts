@@ -19,6 +19,9 @@ export const MAINNET_TOKEN_REGISTRY_ADDRESS = "O6H6ZIFI57X3PLTYHOCVYPP5A553CYFQ"
 export const MAINNET_EXPLORER = "https://explorer.obyte.org";
 export const TESTNET_EXPLORER = "https://testnetexplorer.obyte.org";
 
+/** Decimals of the base asset: 1 GBYTE = 1e9 bytes. */
+export const BASE_DECIMALS = 9;
+
 export const DEFAULT_TIMEOUT_MS = 20_000;
 export const MIN_TIMEOUT_MS = 1_000;
 export const MAX_TIMEOUT_MS = 120_000;

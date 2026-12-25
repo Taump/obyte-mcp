@@ -1,12 +1,15 @@
-import { BASE_DECIMALS, assetExplorerUrl, formatAmount } from "./amounts.js";
-import { MAINNET_EXPLORER, TESTNET_EXPLORER } from "./constants.js";
+import { formatAmount } from "./amounts.js";
+import { BASE_DECIMALS } from "./constants.js";
 import { ObyteMcpError } from "./errors.js";
+import { assetExplorerUrl } from "./explorerUrls.js";
+import { isAbortError, withTimeout } from "./http.js";
 import { isPlainObject } from "./jsonUtils.js";
 import type { Network } from "./types.js";
 
 /**
- * Reads top asset holders from the Obyte explorer's Nuxt payload endpoint
- * (/asset/<symbol|asset>/_payload.json). The explorer is a centralized
+ * Reads top asset holders from the Nuxt data embedded in the Obyte explorer's
+ * asset page (/asset/<symbol|asset>). The standalone _payload.json endpoint is
+ * gone: it now answers 200 with the app shell. The explorer is a centralized
  * convenience service separate from the hub; treat its data accordingly.
  */
 
@@ -44,33 +47,53 @@ export interface FetchHoldersOptions {
 
 export async function fetchAssetHolders(options: FetchHoldersOptions): Promise<AssetHoldersResult> {
   const value = normalizeAlias(options.value);
-  const base = options.network === "testnet" ? TESTNET_EXPLORER : MAINNET_EXPLORER;
-  const url = `${base}/asset/${encodeURIComponent(value)}/_payload.json`;
+  const url = assetExplorerUrl(options.network, value);
   const fetchImpl = options.fetchImpl ?? fetch;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), options.timeoutMs);
-  let response: Response;
+  let html: string;
   try {
-    response = await fetchImpl(url, { headers: { Accept: "application/json" }, signal: controller.signal });
+    // Reading the body is part of the deadline, so a stalled response cannot hang the tool.
+    html = await withTimeout(options.timeoutMs, async (signal) => {
+      const response = await fetchImpl(url, { headers: { Accept: "text/html" }, signal });
+      if (!response.ok) throw new ObyteMcpError("NETWORK_ERROR", `Explorer responded with HTTP ${response.status}`, { url });
+      return response.text();
+    });
   } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
+    if (error instanceof ObyteMcpError) throw error;
+    if (isAbortError(error)) {
       throw new ObyteMcpError("TIMEOUT", `Explorer request timed out after ${options.timeoutMs}ms`, { url });
     }
     throw new ObyteMcpError("NETWORK_ERROR", "Explorer request failed", { url });
-  } finally {
-    clearTimeout(timer);
-  }
-  if (!response.ok) {
-    throw new ObyteMcpError("NETWORK_ERROR", `Explorer responded with HTTP ${response.status}`, { url });
   }
 
-  const payload = (await response.json()) as unknown;
+  const payload = extractNuxtData(html);
+  if (payload === undefined) {
+    throw new ObyteMcpError("NETWORK_ERROR", "Explorer page did not contain readable asset data", { url });
+  }
   const entry = extractAssetEntry(decodeNuxtPayload(payload), value);
   if (entry.notFound === true) {
     throw new ObyteMcpError("HUB_ERROR", `Asset "${options.value}" was not found on the ${options.network} explorer`, { url });
   }
+  return summarizeHolders(entry, value, options);
+}
 
+/** Parses the page's <script id="__NUXT_DATA__"> JSON; undefined when it is missing or malformed. */
+function extractNuxtData(html: string): unknown {
+  const json = /<script\b[^>]*\bid="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
+  if (json === undefined) return undefined;
+  try {
+    return JSON.parse(json) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Shapes one decoded explorer asset entry into the tool result. Pure: no I/O. */
+function summarizeHolders(
+  entry: Record<string, unknown>,
+  value: string,
+  options: Pick<FetchHoldersOptions, "network" | "value" | "limit">
+): AssetHoldersResult {
   const holdersRaw = Array.isArray(entry.holders) ? entry.holders : [];
   const isBase = entry.assetUnit === "bytes" || value === "GBYTE";
   const decimals = isBase ? BASE_DECIMALS : typeof entry.decimals === "number" ? entry.decimals : null;

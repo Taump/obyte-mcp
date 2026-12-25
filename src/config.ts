@@ -13,13 +13,15 @@ import {
   TESTNET_HUB
 } from "./constants.js";
 import { ObyteMcpError } from "./errors.js";
-import type { CliOptions, ConfigSource, EnvelopeConfig, Network, NetworkConfig, RuntimeConfig } from "./types.js";
+import type { CliOptions, ConfigSource, Network, NetworkConfig, RuntimeConfig } from "./types.js";
 
-export const NETWORKS: readonly Network[] = ["mainnet", "testnet"];
+export function isNetwork(value: unknown): value is Network {
+  return value === "mainnet" || value === "testnet";
+}
 
 export function parseNetwork(value: string | undefined, source: string): Network | undefined {
   if (value === undefined || value === "") return undefined;
-  if (value === "mainnet" || value === "testnet") return value;
+  if (isNetwork(value)) return value;
   throw new ObyteMcpError("CONFIG_ERROR", `${source} must be "mainnet" or "testnet"`, { value });
 }
 
@@ -33,8 +35,8 @@ export function buildRuntimeConfig(env: NodeJS.ProcessEnv = process.env, cli: Cl
     testnet: buildNetworkConfig("testnet", env, cli, defaultNetwork)
   } satisfies Record<Network, NetworkConfig>;
 
-  const timeoutMs = pickBoundedNumber(env.OBYTE_REQUEST_TIMEOUT_MS, cli.timeoutMs, DEFAULT_TIMEOUT_MS, MIN_TIMEOUT_MS, MAX_TIMEOUT_MS, "OBYTE_REQUEST_TIMEOUT_MS");
-  const maxConcurrency = pickBoundedNumber(
+  const timeout = pickBoundedNumber(env.OBYTE_REQUEST_TIMEOUT_MS, cli.timeoutMs, DEFAULT_TIMEOUT_MS, MIN_TIMEOUT_MS, MAX_TIMEOUT_MS, "OBYTE_REQUEST_TIMEOUT_MS");
+  const concurrency = pickBoundedNumber(
     env.OBYTE_MAX_CONCURRENCY,
     cli.maxConcurrency,
     DEFAULT_MAX_CONCURRENCY,
@@ -42,7 +44,7 @@ export function buildRuntimeConfig(env: NodeJS.ProcessEnv = process.env, cli: Cl
     MAX_MAX_CONCURRENCY,
     "OBYTE_MAX_CONCURRENCY"
   );
-  const maxOutputBytes = pickBoundedNumber(
+  const outputBytes = pickBoundedNumber(
     env.OBYTE_MAX_OUTPUT_BYTES,
     cli.maxOutputBytes,
     DEFAULT_MAX_OUTPUT_BYTES,
@@ -55,20 +57,15 @@ export function buildRuntimeConfig(env: NodeJS.ProcessEnv = process.env, cli: Cl
     defaultNetwork,
     defaultNetworkSource,
     networks,
-    timeoutMs,
-    maxConcurrency,
-    maxOutputBytes,
+    timeoutMs: timeout.value,
+    maxConcurrency: concurrency.value,
+    maxOutputBytes: outputBytes.value,
     limitsSource: {
-      timeoutMs: env.OBYTE_REQUEST_TIMEOUT_MS ? "env" : cli.timeoutMs !== undefined ? "cli" : "default",
-      maxConcurrency: env.OBYTE_MAX_CONCURRENCY ? "env" : cli.maxConcurrency !== undefined ? "cli" : "default",
-      maxOutputBytes: env.OBYTE_MAX_OUTPUT_BYTES ? "env" : cli.maxOutputBytes !== undefined ? "cli" : "default"
+      timeoutMs: timeout.source,
+      maxConcurrency: concurrency.source,
+      maxOutputBytes: outputBytes.source
     }
   };
-}
-
-/** Narrows the full runtime config to the fields the response envelope needs for one network. */
-export function envelopeConfig(config: RuntimeConfig, network: Network): EnvelopeConfig {
-  return { network, hubAddress: config.networks[network].hubAddress, maxOutputBytes: config.maxOutputBytes };
 }
 
 function buildNetworkConfig(network: Network, env: NodeJS.ProcessEnv, cli: CliOptions, defaultNetwork: Network): NetworkConfig {
@@ -145,6 +142,7 @@ function normalizeOptionalString(value: string | undefined): string | undefined 
   return trimmed ? trimmed : undefined;
 }
 
+/** Picks a numeric limit (env over cli over default), validates its range, and reports where it came from. */
 function pickBoundedNumber(
   envValue: string | undefined,
   cliValue: number | undefined,
@@ -152,11 +150,12 @@ function pickBoundedNumber(
   min: number,
   max: number,
   label: string
-): number {
-  const raw = envValue !== undefined && envValue !== "" ? Number(envValue) : cliValue;
-  if (raw === undefined) return defaultValue;
+): { value: number; source: ConfigSource } {
+  const fromEnv = envValue !== undefined && envValue !== "";
+  const raw = fromEnv ? Number(envValue) : cliValue;
+  if (raw === undefined) return { value: defaultValue, source: "default" };
   if (!Number.isInteger(raw) || raw < min || raw > max) {
     throw new ObyteMcpError("CONFIG_ERROR", `${label} must be an integer from ${min} to ${max}`, { value: raw });
   }
-  return raw;
+  return { value: raw, source: fromEnv ? "env" : "cli" };
 }

@@ -61,6 +61,18 @@
     {
       "name": "obyte_get_portfolio_summary",
       "description": "Balances for up to 20 addresses in one call."
+    },
+    {
+      "name": "obyte_detect_change",
+      "description": "Tell the sender's change apart from real payments in one unit."
+    },
+    {
+      "name": "obyte_trace_origin",
+      "description": "Trace a payment or temporary address back to the wallet's permanent address."
+    },
+    {
+      "name": "obyte_cluster_wallet",
+      "description": "Addresses that probably belong to one multi-address wallet, with their total balance."
     }
   ],
   "user_config": {

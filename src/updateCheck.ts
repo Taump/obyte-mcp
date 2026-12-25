@@ -1,4 +1,5 @@
 import { PACKAGE_NAME, PACKAGE_VERSION } from "./constants.js";
+import { withTimeout } from "./http.js";
 
 /**
  * Lightweight npm-registry version check so agents can tell users when a newer
@@ -43,17 +44,12 @@ export function resetUpdateCheckCache(): void {
 
 async function fetchLatest(fetchImpl: typeof fetch): Promise<UpdateStatus> {
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS);
-    let response: Response;
-    try {
-      response = await fetchImpl(REGISTRY_URL, {
+    const response = await withTimeout(CHECK_TIMEOUT_MS, (signal) =>
+      fetchImpl(REGISTRY_URL, {
         headers: { Accept: "application/json", "User-Agent": `${PACKAGE_NAME}/${PACKAGE_VERSION} (update check)` },
-        signal: controller.signal
-      });
-    } finally {
-      clearTimeout(timer);
-    }
+        signal
+      })
+    );
     if (!response.ok) return checkFailed();
 
     const payload = (await response.json()) as { version?: unknown };

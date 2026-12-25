@@ -1,0 +1,1508 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tool contract > registers the same tools with the same metadata and input schemas 1`] = `
+[
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Analyze Obyte Address",
+    },
+    "description": "Recommended first tool whenever the user pastes an Obyte address (a 32-character base32 string) or asks about an Obyte wallet, balance, or account. Returns balances with a decimals-aware balance_summary (symbols, decimals, display totals), plus optional definition, profile units, attestations, and bounded history. Use this instead of several raw calls. Output is a stable JSON envelope and may be truncated.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "include_attestations": {
+          "default": true,
+          "type": "boolean",
+        },
+        "include_definition": {
+          "default": true,
+          "type": "boolean",
+        },
+        "include_history": {
+          "default": false,
+          "type": "boolean",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "address",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_analyze_address",
+    "title": "Analyze Obyte Address",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Analyze Obyte Unit",
+    },
+    "description": "Recommended tool whenever the user pastes an Obyte unit hash (a 44-character base64 string, usually ending in "=") or asks about an Obyte transaction. Fetches the joint and, when requested, follows the AA response chain for trigger units. Payment output amounts are raw smallest units. Output is hub data wrapped in a stable JSON envelope.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "include_aa_response_chain": {
+          "default": true,
+          "type": "boolean",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "unit": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "unit",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_analyze_unit",
+    "title": "Analyze Obyte Unit",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Analyze Autonomous Agent",
+    },
+    "description": "Recommended tool for summarizing an Obyte autonomous agent (AA). Returns AA balances with a decimals-aware balance_summary, selected state vars by prefix, and optional AA responses. Use for AA debugging or state inspection. State var amounts are raw smallest units. State vars are sorted by key and output may be truncated.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "include_balances": {
+          "default": true,
+          "type": "boolean",
+        },
+        "include_responses": {
+          "default": false,
+          "type": "boolean",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "state_var_prefix": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "address",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_analyze_aa",
+    "title": "Analyze Autonomous Agent",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Resolve Obyte Asset",
+    },
+    "description": "Recommended tool for resolving an Obyte asset id (44-character base64 string) or token symbol (like GBYTE or OUSD) in the selected network's registry. Symbols are uppercased before lookup, so "ousd" and "OUSD" both work; asset ids stay case-sensitive. Returns asset, symbol, and decimals when available, or asset/symbol null with a note when the symbol is not registered. Always call this (or obyte_get_decimals_by_symbol_or_asset) before presenting amounts of unknown assets to users. Registry mappings are convenience metadata, not proof of legitimacy.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "token_registry_address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "value": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "value",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_resolve_asset",
+    "title": "Resolve Obyte Asset",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Asset Holders",
+    },
+    "description": "Recommended tool whenever the user asks who holds an Obyte asset, wants a top-holders list, or asks about distribution/concentration of a token. Accepts a token symbol (like GBYTE or OUSD) or a 44-character asset id and returns holders sorted by balance descending with raw and display amounts, plus total supply. Data comes from the Obyte explorer (a centralized convenience service), not the hub, and may lag slightly. Up to 100 holders per call.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "asset_or_symbol": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "limit": {
+          "default": 20,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "asset_or_symbol",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_asset_holders",
+    "title": "Get Asset Holders",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Prepare AA Dry Run",
+    },
+    "description": "Recommended tool for simulating an Obyte autonomous-agent trigger through the selected network's hub. Trigger and response amounts are raw smallest units (1 GBYTE = 1e9 bytes) - convert user-facing amounts before building the trigger. This does not sign, broadcast, or mutate local state. Dry-run tools are not marked idempotent and are not retried by default.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$defs": {
+        "__schema0": {
+          "anyOf": [
+            {
+              "type": "string",
+            },
+            {
+              "type": "number",
+            },
+            {
+              "type": "boolean",
+            },
+            {
+              "type": "null",
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/__schema0",
+              },
+              "type": "array",
+            },
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema0",
+              },
+              "propertyNames": {
+                "type": "string",
+              },
+              "type": "object",
+            },
+          ],
+        },
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "trigger": {
+          "$ref": "#/$defs/__schema0",
+        },
+      },
+      "required": [
+        "address",
+        "trigger",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_prepare_aa_dry_run",
+    "title": "Prepare AA Dry Run",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Portfolio Summary",
+    },
+    "description": "Recommended tool for summarizing balances for up to 20 addresses. Returns raw balances plus totals_by_asset with symbols, decimals, and display totals already divided by 10^decimals (resolve_symbols controls registry lookups). Use for user-facing balance explanations rather than raw get_balances.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "addresses": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "resolve_symbols": {
+          "default": true,
+          "type": "boolean",
+        },
+        "token_registry_address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "addresses",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_portfolio_summary",
+    "title": "Get Portfolio Summary",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Detect Change Output",
+    },
+    "description": "Tells which output of one Obyte transaction is the sender's own change and which are real payments, with the evidence. Use to answer "how much was actually sent and to whom". Multi-address wallets send change to a brand-new address, which looks like a second recipient. To find who a payment came from use obyte_trace_origin instead.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "unit": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "unit",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_detect_change",
+    "title": "Detect Change Output",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Trace Origin Wallet",
+    },
+    "description": "Recommended tool whenever the user asks who really sent an Obyte payment, or which wallet is behind a temporary (one-time) address. Multi-address wallets pay from change addresses that are used once; this walks the chain of change back to the wallet's permanent address. Pass exactly one of unit (the received transaction) or address (the sender). Returns origin_address, the path with evidence for every hop, confidence, and funding_sources (who pays that wallet; a separate wallet unless proven otherwise). When complete is false, origin_address is only the earliest address reached and stop_reason says why. May take up to 45 seconds.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "max_hops": {
+          "default": 25,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "unit": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "obyte_trace_origin",
+    "title": "Trace Origin Wallet",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Cluster Wallet Addresses",
+    },
+    "description": "Collects the addresses that probably belong to the same Obyte wallet as the given address (co-signers and change addresses, in both directions) and their combined balance. Use when the user asks for all addresses or the total balance of a multi-address wallet; to only find the sender behind a temporary address use the faster obyte_trace_origin. One wrong link can add a stranger's wallet, so keep min_confidence at "strong" unless the user accepts more risk. When complete is false the wallet may have more addresses and a higher balance. May take up to 45 seconds.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "include_balances": {
+          "default": true,
+          "type": "boolean",
+        },
+        "max_addresses": {
+          "default": 50,
+          "maximum": 200,
+          "minimum": 2,
+          "type": "integer",
+        },
+        "min_confidence": {
+          "default": "strong",
+          "enum": [
+            "strong",
+            "likely",
+          ],
+          "type": "string",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "address",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_cluster_wallet",
+    "title": "Cluster Wallet Addresses",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Obyte Network Info",
+    },
+    "description": "Returns the effective MCP runtime configuration for both networks: default network, per-network hub URL and token registry, config precedence, limits, witnesses cache metadata, and whether a newer obyte-mcp version is published (mention it to the user when update_available is true). Use before other calls when network selection matters.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "obyte_get_network_info",
+    "title": "Get Obyte Network Info",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Last MCI",
+    },
+    "description": "Raw hub read. Returns the last main chain index known by the selected Obyte hub.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "obyte_get_last_mci",
+    "title": "Get Last MCI",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Hub Peers",
+    },
+    "description": "Raw hub read. Returns peers known by the selected Obyte hub. Use for network diagnostics, not address analysis.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "obyte_get_peers",
+    "title": "Get Hub Peers",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Witnesses",
+    },
+    "description": "Raw hub read. Returns witnesses for the selected network. Results are cached in memory for 10 minutes per network+hub unless update is true.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "update": {
+          "default": false,
+          "type": "boolean",
+        },
+      },
+      "type": "object",
+    },
+    "name": "obyte_get_witnesses",
+    "title": "Get Witnesses",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Joint",
+    },
+    "description": "Raw hub read. Fetches the joint for one unit hash from the selected hub.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "unit": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "unit",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_joint",
+    "title": "Get Joint",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Balances",
+    },
+    "description": "Raw hub read. Fetches balances for 1 to 20 addresses. Use obyte_get_portfolio_summary for agent-friendly summaries with decimals-adjusted display totals.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "addresses": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "addresses",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_balances",
+    "title": "Get Balances",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Profile Units",
+    },
+    "description": "Raw hub read. Returns profile units for 1 to 20 addresses when available.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "addresses": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "addresses",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_profile_units",
+    "title": "Get Profile Units",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Address Definition",
+    },
+    "description": "Raw hub read. Returns the definition of one Obyte address.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "address",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_definition",
+    "title": "Get Address Definition",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Data Feed",
+    },
+    "description": "Raw hub read. Reads a data feed by oracle addresses and feed name. Oracle arrays are limited to 10 entries.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "feed_name": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "ifnone": {
+          "anyOf": [
+            {
+              "type": "string",
+            },
+            {
+              "type": "number",
+            },
+            {
+              "type": "boolean",
+            },
+            {
+              "type": "null",
+            },
+          ],
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "oracles": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array",
+        },
+      },
+      "required": [
+        "oracles",
+        "feed_name",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_data_feed",
+    "title": "Get Data Feed",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Address History",
+    },
+    "description": "Raw hub read. Returns history for 1 to 20 addresses. If witnesses are omitted, the server uses the 10-minute witnesses cache or fetches witnesses from the hub.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "addresses": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "update_witnesses": {
+          "default": false,
+          "type": "boolean",
+        },
+        "witnesses": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array",
+        },
+      },
+      "required": [
+        "addresses",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_history",
+    "title": "Get Address History",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Attestation",
+    },
+    "description": "Raw hub read. Looks up one attestation by attestor address, field, and value.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "attestor_address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "field": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "value": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "attestor_address",
+        "field",
+        "value",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_attestation",
+    "title": "Get Attestation",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Address Attestations",
+    },
+    "description": "Raw hub read. Returns attestations associated with one address.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "address",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_attestations",
+    "title": "Get Address Attestations",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get AA Response Chain",
+    },
+    "description": "Raw hub read. Returns the autonomous-agent response chain for a trigger unit.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "trigger_unit": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "trigger_unit",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_aa_response_chain",
+    "title": "Get AA Response Chain",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get AA Responses",
+    },
+    "description": "Raw hub read. Returns AA responses for one AA address or up to 20 AA addresses.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "aa": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "aas": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "obyte_get_aa_responses",
+    "title": "Get AA Responses",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get AAs By Base AAs",
+    },
+    "description": "Raw hub read. Returns AAs derived from one base AA or up to 20 base AAs.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "base_aa": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "base_aas": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "obyte_get_aas_by_base_aas",
+    "title": "Get AAs By Base AAs",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Dry Run AA",
+    },
+    "description": "Raw hub dry run. Simulates triggering an autonomous agent with a JSON trigger payload. It does not sign or broadcast. Not retried by default and not marked idempotent.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$defs": {
+        "__schema0": {
+          "anyOf": [
+            {
+              "type": "string",
+            },
+            {
+              "type": "number",
+            },
+            {
+              "type": "boolean",
+            },
+            {
+              "type": "null",
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/__schema0",
+              },
+              "type": "array",
+            },
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema0",
+              },
+              "propertyNames": {
+                "type": "string",
+              },
+              "type": "object",
+            },
+          ],
+        },
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "trigger": {
+          "$ref": "#/$defs/__schema0",
+        },
+      },
+      "required": [
+        "address",
+        "trigger",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_dry_run_aa",
+    "title": "Dry Run AA",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Execute AA Getter",
+    },
+    "description": "Raw hub read. Executes an autonomous-agent getter with optional JSON args and returns the getter result.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$defs": {
+        "__schema0": {
+          "anyOf": [
+            {
+              "type": "string",
+            },
+            {
+              "type": "number",
+            },
+            {
+              "type": "boolean",
+            },
+            {
+              "type": "null",
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/__schema0",
+              },
+              "type": "array",
+            },
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema0",
+              },
+              "propertyNames": {
+                "type": "string",
+              },
+              "type": "object",
+            },
+          ],
+        },
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "args": {
+          "$ref": "#/$defs/__schema0",
+        },
+        "getter": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "address",
+        "getter",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_execute_getter",
+    "title": "Execute AA Getter",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get AA Balances",
+    },
+    "description": "Raw hub read. Returns balances held by one autonomous agent address. Use obyte_analyze_aa for a decimals-aware summary.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "address",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_aa_balances",
+    "title": "Get AA Balances",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get AA State Vars",
+    },
+    "description": "Raw hub read. Returns autonomous-agent state variables, optionally bounded by prefix/range. State vars holding amounts are raw smallest units. Prefix length is limited to 128 characters. Map-like output is sorted by key.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.
+
+Amounts: raw ledger amounts in this output are integers in the asset's smallest units (base is GBYTE with 9 decimals). Never show raw integers to users: prefer display_total fields when present, otherwise resolve decimals with obyte_resolve_asset or obyte_get_decimals_by_symbol_or_asset and divide by 10^decimals.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "var_prefix": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "var_prefix_from": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+        "var_prefix_to": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "address",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_aa_state_vars",
+    "title": "Get AA State Vars",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Token Registry Address",
+    },
+    "description": "Returns the token registry address for the selected network. The mainnet default comes from obyte.js; custom and testnet registries must be explicitly trusted by the user.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "token_registry_address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "obyte_get_official_token_registry_address",
+    "title": "Get Token Registry Address",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Symbol By Asset",
+    },
+    "description": "Resolves an Obyte asset id to a token symbol through the selected registry. base/null maps to GBYTE; unknown assets fall back to the first sanitized asset characters as in obyte.js.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string",
+            },
+            {
+              "type": "null",
+            },
+          ],
+        },
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "token_registry_address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "asset",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_symbol_by_asset",
+    "title": "Get Symbol By Asset",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Asset By Symbol",
+    },
+    "description": "Resolves a token symbol to an Obyte asset id through the selected registry. Symbols are uppercased before lookup. GBYTE, MBYTE, KBYTE, and BYTE resolve to base.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "symbol": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string",
+        },
+        "token_registry_address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "symbol",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_asset_by_symbol",
+    "title": "Get Asset By Symbol",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Get Decimals By Symbol Or Asset",
+    },
+    "description": "Returns decimals for base aliases or a registry-known token symbol/asset. Symbols are uppercased before lookup. base and GBYTE use 9, MBYTE 6, KBYTE 3, BYTE 0. Registry data is untrusted metadata.
+
+Network: this server serves both Obyte networks at once. Pass "network":"mainnet" or "network":"testnet" to choose; when omitted it defaults to mainnet. If the user has not made the network explicit, confirm which network they mean before calling.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "mainnet",
+            "testnet",
+          ],
+          "type": "string",
+        },
+        "symbol_or_asset": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "token_registry_address": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "symbol_or_asset",
+      ],
+      "type": "object",
+    },
+    "name": "obyte_get_decimals_by_symbol_or_asset",
+    "title": "Get Decimals By Symbol Or Asset",
+  },
+]
+`;
