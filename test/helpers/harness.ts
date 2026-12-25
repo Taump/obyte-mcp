@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { PACKAGE_VERSION } from "../../src/constants.js";
 import { createHubClients } from "../../src/obyteClient.js";
 import { registerObytePrompts } from "../../src/prompts.js";
 import { registerObyteResources } from "../../src/resources.js";
@@ -43,7 +44,9 @@ export function registerTools(config: RuntimeConfig, fetchImpl: typeof fetch) {
     const result = await tool.handler(tool.meta.inputSchema.parse(args));
     return result.content[0]!.text
       .replace(/"request_id": "[^"]+"/, '"request_id": "<request_id>"')
-      .replace(/"duration_ms": \d+/, '"duration_ms": 0');
+      .replace(/"duration_ms": \d+/, '"duration_ms": 0')
+      // Keeps snapshots valid across releases.
+      .replaceAll(`"current": "${PACKAGE_VERSION}"`, '"current": "<version>"');
   }
 
   return { tools, clients, call, callText };
