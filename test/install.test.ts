@@ -66,7 +66,7 @@ describeSandboxed("install", () => {
     await runInstall({}, { dryRun: true, client: "claude-desktop" });
     expect(output).toContain("## claude-desktop\nConfig file: ");
     expect(output).toContain(`${join("Claude", "claude_desktop_config.json")}\n`);
-    expect(output).toContain('Would add server "obyte":\n  {"command":"npx","args":["-y","obyte-mcp"]}\n');
+    expect(output).toContain('Would add server "obyte":\n  {"command":"npx","args":["-y","obyte-mcp@latest"]}\n');
     expect(output).toContain("dry  claude-desktop: would edit ");
   });
 
@@ -92,7 +92,7 @@ describeSandboxed("install", () => {
     mkdirSync(join(home, ".cursor"));
     await runInstall({ network: "testnet" }, { dryRun: false, client: "cursor" });
     expect(readFileSync(cursorConfig(), "utf8")).toBe(
-      `${JSON.stringify({ mcpServers: { obyte: { command: "npx", args: ["-y", "obyte-mcp", "--network", "testnet"] } } }, null, 2)}\n`
+      `${JSON.stringify({ mcpServers: { obyte: { command: "npx", args: ["-y", "obyte-mcp@latest", "--network", "testnet"] } } }, null, 2)}\n`
     );
     expect(existsSync(`${cursorConfig()}.bak`)).toBe(false);
     expect(printed()).toMatchSnapshot();
@@ -108,7 +108,7 @@ describeSandboxed("install", () => {
     expect(readFileSync(`${cursorConfig()}.bak`, "utf8")).toBe(original);
     expect(JSON.parse(readFileSync(cursorConfig(), "utf8"))).toEqual({
       theme: "dark",
-      mcpServers: { other: { command: "x" }, obyte: { command: "npx", args: ["-y", "obyte-mcp"] } }
+      mcpServers: { other: { command: "x" }, obyte: { command: "npx", args: ["-y", "obyte-mcp@latest"] } }
     });
     expect(printed()).toMatchSnapshot();
   });
@@ -118,7 +118,7 @@ describeSandboxed("install", () => {
     writeFileSync(cursorConfig(), "");
     await runInstall({}, { dryRun: false, client: "cursor", serverName: "obyte-testnet" });
     expect(JSON.parse(readFileSync(cursorConfig(), "utf8"))).toEqual({
-      mcpServers: { "obyte-testnet": { command: "npx", args: ["-y", "obyte-mcp"] } }
+      mcpServers: { "obyte-testnet": { command: "npx", args: ["-y", "obyte-mcp@latest"] } }
     });
     expect(output).toContain('Added server "obyte-testnet". Restart cursor to load it.');
   });

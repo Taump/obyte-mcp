@@ -16,7 +16,7 @@ Added server "obyte". Restart cursor to load it.
 ok   cursor: added in <HOME>/.cursor/mcp.json
 
 Restart cursor to load the server, then verify with:
-  npx -y obyte-mcp doctor
+  npx -y obyte-mcp@latest doctor
 "
 `;
 
@@ -31,7 +31,7 @@ Mode: dry run (no changes will be made)
 ## cursor
 Config file: <HOME>/.cursor/mcp.json
 Would add server "obyte":
-  {"command":"npx","args":["-y","obyte-mcp"]}
+  {"command":"npx","args":["-y","obyte-mcp@latest"]}
 
 ## Summary
 dry  cursor: would edit <HOME>/.cursor/mcp.json
@@ -55,7 +55,7 @@ Updated server "obyte". Restart cursor to load it.
 ok   cursor: updated in <HOME>/.cursor/mcp.json
 
 Restart cursor to load the server, then verify with:
-  npx -y obyte-mcp doctor
+  npx -y obyte-mcp@latest doctor
 "
 `;
 
@@ -70,7 +70,7 @@ Mode: dry run (no changes will be made)
 ## cursor
 Config file: <HOME>/.cursor/mcp.json
 Would add server "obyte":
-  {"command":"npx","args":["-y","obyte-mcp"]}
+  {"command":"npx","args":["-y","obyte-mcp@latest"]}
 
 ## Summary
 skip vscode: not installed on this machine
@@ -102,7 +102,7 @@ Edit \`~/.cursor/mcp.json\` (global) or \`.cursor/mcp.json\` (this project) and 
       "command": "npx",
       "args": [
         "-y",
-        "obyte-mcp"
+        "obyte-mcp@latest"
       ]
     }
   }
@@ -124,7 +124,7 @@ Mode: dry run (no changes will be made)
 
 ## claude-code
 Would run:
-  claude mcp add --transport stdio 'my obyte' -- npx -y obyte-mcp --network testnet --testnet-hub https://t.example/api
+  claude mcp add --transport stdio 'my obyte' -- npx -y obyte-mcp@latest --network testnet --testnet-hub https://t.example/api
 
 ## Summary
 dry  claude-code: would run \`claude\`
@@ -137,7 +137,7 @@ Mode: dry run (no changes will be made)
 
 ## codex
 Would run:
-  codex mcp add 'my obyte' -- npx -y obyte-mcp --network testnet --testnet-hub https://t.example/api
+  codex mcp add 'my obyte' -- npx -y obyte-mcp@latest --network testnet --testnet-hub https://t.example/api
 
 ## Summary
 dry  codex: would run \`codex\`
@@ -150,7 +150,7 @@ Mode: dry run (no changes will be made)
 
 ## vscode
 Would run:
-  code --add-mcp '{"name":"my obyte","command":"npx","args":["-y","obyte-mcp","--network","testnet","--testnet-hub","https://t.example/api"]}'
+  code --add-mcp '{"name":"my obyte","command":"npx","args":["-y","obyte-mcp@latest","--network","testnet","--testnet-hub","https://t.example/api"]}'
 
 ## Summary
 dry  vscode: would run \`code\`
@@ -186,7 +186,7 @@ Add to \`.vscode/mcp.json\` (workspace) or your user \`settings.json\` under \`"
       "command": "npx",
       "args": [
         "-y",
-        "obyte-mcp"
+        "obyte-mcp@latest"
       ]
     }
   }
@@ -196,7 +196,7 @@ Add to \`.vscode/mcp.json\` (workspace) or your user \`settings.json\` under \`"
 Or register it from a terminal:
 
 \`\`\`bash
-code --add-mcp '{"name":"obyte","command":"npx","args":["-y","obyte-mcp"]}'
+code --add-mcp '{"name":"obyte","command":"npx","args":["-y","obyte-mcp@latest"]}'
 \`\`\`
 
 ## Cursor
@@ -210,7 +210,7 @@ Edit \`~/.cursor/mcp.json\` (global) or \`.cursor/mcp.json\` (this project) and 
       "command": "npx",
       "args": [
         "-y",
-        "obyte-mcp"
+        "obyte-mcp@latest"
       ]
     }
   }
@@ -224,13 +224,13 @@ Add to \`~/.codex/config.toml\`:
 \`\`\`toml
 [mcp_servers.obyte]
 command = "npx"
-args = ["-y", "obyte-mcp"]
+args = ["-y", "obyte-mcp@latest"]
 \`\`\`
 
 Or register it from a terminal (newer Codex CLI):
 
 \`\`\`bash
-codex mcp add obyte -- npx -y obyte-mcp
+codex mcp add obyte -- npx -y obyte-mcp@latest
 \`\`\`
 
 ## Claude Desktop
@@ -244,7 +244,7 @@ Edit \`claude_desktop_config.json\` and restart Claude Desktop:
       "command": "npx",
       "args": [
         "-y",
-        "obyte-mcp"
+        "obyte-mcp@latest"
       ]
     }
   }
@@ -254,7 +254,7 @@ Edit \`claude_desktop_config.json\` and restart Claude Desktop:
 ## Claude Code
 
 \`\`\`bash
-claude mcp add --transport stdio obyte -- npx -y obyte-mcp
+claude mcp add --transport stdio obyte -- npx -y obyte-mcp@latest
 \`\`\`
 
 The \`--\` before \`npx\` is required. Without it, Claude Code can parse server flags as Claude flags.
@@ -280,13 +280,13 @@ Add to \`~/.codex/config.toml\`:
 \`\`\`toml
 [mcp_servers.obyte]
 command = "npx"
-args = ["-y", "obyte-mcp", "--network", "testnet", "--testnet-hub", "https://x.example/api", "--testnet-token-registry", "REG"]
+args = ["-y", "obyte-mcp@latest", "--network", "testnet", "--testnet-hub", "https://x.example/api", "--testnet-token-registry", "REG"]
 \`\`\`
 
 Or register it from a terminal (newer Codex CLI):
 
 \`\`\`bash
-codex mcp add obyte -- npx -y obyte-mcp --network testnet --testnet-hub https://x.example/api --testnet-token-registry REG
+codex mcp add obyte -- npx -y obyte-mcp@latest --network testnet --testnet-hub https://x.example/api --testnet-token-registry REG
 \`\`\`
 "
 `;
@@ -316,7 +316,7 @@ Add to \`.vscode/mcp.json\` (workspace) or your user \`settings.json\` under \`"
       "command": "npx",
       "args": [
         "-y",
-        "obyte-mcp"
+        "obyte-mcp@latest"
       ]
     }
   }
@@ -326,7 +326,7 @@ Add to \`.vscode/mcp.json\` (workspace) or your user \`settings.json\` under \`"
 Or register it from a terminal:
 
 \`\`\`bash
-code --add-mcp '{"name":"obyte","command":"npx","args":["-y","obyte-mcp"]}'
+code --add-mcp '{"name":"obyte","command":"npx","args":["-y","obyte-mcp@latest"]}'
 \`\`\`
 
 ## Cursor
@@ -340,7 +340,7 @@ Edit \`~/.cursor/mcp.json\` (global) or \`.cursor/mcp.json\` (this project) and 
       "command": "npx",
       "args": [
         "-y",
-        "obyte-mcp"
+        "obyte-mcp@latest"
       ]
     }
   }
@@ -354,13 +354,13 @@ Add to \`~/.codex/config.toml\`:
 \`\`\`toml
 [mcp_servers.obyte]
 command = "npx"
-args = ["-y", "obyte-mcp"]
+args = ["-y", "obyte-mcp@latest"]
 \`\`\`
 
 Or register it from a terminal (newer Codex CLI):
 
 \`\`\`bash
-codex mcp add obyte -- npx -y obyte-mcp
+codex mcp add obyte -- npx -y obyte-mcp@latest
 \`\`\`
 
 ## Claude Desktop
@@ -374,7 +374,7 @@ Edit \`claude_desktop_config.json\` and restart Claude Desktop:
       "command": "npx",
       "args": [
         "-y",
-        "obyte-mcp"
+        "obyte-mcp@latest"
       ]
     }
   }
@@ -384,7 +384,7 @@ Edit \`claude_desktop_config.json\` and restart Claude Desktop:
 ## Claude Code
 
 \`\`\`bash
-claude mcp add --transport stdio obyte -- npx -y obyte-mcp
+claude mcp add --transport stdio obyte -- npx -y obyte-mcp@latest
 \`\`\`
 
 The \`--\` before \`npx\` is required. Without it, Claude Code can parse server flags as Claude flags.

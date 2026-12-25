@@ -1,10 +1,12 @@
-# Publishes server.json to the Official MCP Registry.
+# Releases a new version: publishes the npm package, then registers server.json
+# in the Official MCP Registry. To release, bump the version and push to master.
 #
-# npm publishing stays manual - this workflow only registers a version that is
-# already on npm. It authenticates with GitHub OIDC, so there is no token, no
-# secret and no authorized OAuth app: GitHub signs a short-lived token for this
-# run and the registry reads the repository owner from it to grant the
-# io.github.<owner>/* namespace.
+# Both steps authenticate with GitHub OIDC, so there is no token or secret:
+# - npm uses Trusted Publishing. The package settings on npmjs.com must name this
+#   repository and this exact file name, and allow `npm publish`. Renaming this
+#   file breaks publishing until those settings are updated.
+# - The registry reads the repository owner from the OIDC token to grant the
+#   io.github.<owner>/* namespace.
 name: Publish to MCP Registry
 
 on:
@@ -78,6 +80,46 @@ jobs:
               ;;
           esac
 
+      - name: Check whether npm already has this version
+        id: npm
+        if: steps.registered.outputs.already == 'false'
+        env:
+          IDENTIFIER: ${{ steps.version.outputs.identifier }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${IDENTIFIER}/${VERSION}")
+          case "$code" in
+            200)
+              echo "published=true" >> "$GITHUB_OUTPUT"
+              echo "::notice::${IDENTIFIER}@${VERSION} is already on npm - skipping npm publish."
+              ;;
+            404)
+              echo "published=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::npm lookup failed with HTTP $code"
+              exit 1
+              ;;
+          esac
+
+      - uses: actions/setup-node@v6
+        if: steps.npm.outputs.published == 'false'
+        with:
+          # Trusted Publishing needs Node 22.14+ and npm 11.5.1+.
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Install dependencies
+        if: steps.npm.outputs.published == 'false'
+        run: npm ci
+
+      # prepublishOnly runs the version sync, typecheck, tests and build first.
+      - name: Publish to npm
+        if: steps.npm.outputs.published == 'false'
+        run: npm publish
+
       # The registry fetches registry.npmjs.org/<package>/<version> and checks the
       # mcpName field there, so the npm release has to exist first - and a fresh
       # publish needs a moment to propagate.
@@ -97,7 +139,7 @@ jobs:
             echo "Attempt ${attempt}/20: npm returned ${code}, waiting 30s..."
             sleep 30
           done
-          echo "::error::${IDENTIFIER}@${VERSION} is not on npm. Run 'npm publish' first, then re-run this workflow from the Actions tab."
+          echo "::error::${IDENTIFIER}@${VERSION} did not appear on npm. Check the npm publish step, then re-run this workflow from the Actions tab."
           exit 1
 
       - name: Install mcp-publisher

@@ -30,9 +30,12 @@ export function clientCliCommand(client: ClientName): string | undefined {
   return CLIENT_CLI_COMMANDS[client];
 }
 
+/** `@latest` makes npx use the published release even when an older global or local copy exists. */
+const PACKAGE_SPEC = "obyte-mcp@latest";
+
 /** The `npx` arguments that launch the server with the given runtime config. */
 export function commandArgs(config: RuntimeConfig): string[] {
-  const args = ["-y", "obyte-mcp"];
+  const args = ["-y", PACKAGE_SPEC];
   if (config.defaultNetwork !== "mainnet") args.push("--network", config.defaultNetwork);
   if (config.networks.mainnet.hubSource !== "default") args.push("--mainnet-hub", config.networks.mainnet.hubAddress);
   if (config.networks.testnet.hubSource !== "default") args.push("--testnet-hub", config.networks.testnet.hubAddress);
@@ -49,7 +52,7 @@ function isOverride(source: string): boolean {
   return source === "env" || source === "cli";
 }
 
-/** The `command`/`args` for the entry written into a JSON-style client config (`npx obyte-mcp ...`). */
+/** The `command`/`args` for the entry written into a JSON-style client config (`npx obyte-mcp@latest ...`). */
 export function serverEntry(config: RuntimeConfig): Invocation {
   return { command: "npx", args: commandArgs(config) };
 }
@@ -149,6 +152,6 @@ function fencedShell(command: string): string {
 }
 
 function shellQuote(value: string): string {
-  if (/^[A-Za-z0-9._/:=-]+$/.test(value)) return value;
+  if (/^[A-Za-z0-9._/:=@-]+$/.test(value)) return value;
   return `'${value.replace(/'/g, "'\\''")}'`;
 }

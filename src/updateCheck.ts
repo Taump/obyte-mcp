@@ -59,7 +59,7 @@ async function fetchLatest(fetchImpl: typeof fetch): Promise<UpdateStatus> {
     const updateAvailable = compareVersions(latest, PACKAGE_VERSION) > 0;
     const status: UpdateStatus = { current: PACKAGE_VERSION, latest, update_available: updateAvailable };
     if (updateAvailable) {
-      status.note = `A newer obyte-mcp ${latest} is published (running ${PACKAGE_VERSION}). Unpinned npx configs pick it up on the next client restart; tell the user an update is available.`;
+      status.note = `A newer obyte-mcp ${latest} is published (running ${PACKAGE_VERSION}). Configs that run obyte-mcp@latest pick it up on the next client restart; tell the user an update is available. If the version stays old after a restart, the user should change obyte-mcp to obyte-mcp@latest in the MCP client config (.mcpb installs: install the new bundle).`;
     }
     return status;
   } catch {

@@ -64,7 +64,7 @@ export async function runServer(config: RuntimeConfig): Promise<void> {
       writeDiagnostic({
         level: "info",
         event: "update_available",
-        message: `obyte-mcp ${status.latest} is available (running ${status.current}). Unpinned npx configs pick it up on the next client restart.`
+        message: `obyte-mcp ${status.latest} is available (running ${status.current}). Configs that run obyte-mcp@latest pick it up on the next client restart.`
       });
     }
   });

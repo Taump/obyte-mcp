@@ -5,11 +5,11 @@ import { allConfigSnippets, commandArgs, configSnippet, installInvocation, serve
 describe("install command builders", () => {
   it("keeps the default (mainnet) launch args minimal", () => {
     const args = commandArgs(buildRuntimeConfig({}, {}));
-    expect(args).toEqual(["-y", "obyte-mcp"]);
+    expect(args).toEqual(["-y", "obyte-mcp@latest"]);
   });
 
   it("emits --network only when the default is not mainnet", () => {
-    expect(commandArgs(buildRuntimeConfig({}, { network: "testnet" }))).toEqual(["-y", "obyte-mcp", "--network", "testnet"]);
+    expect(commandArgs(buildRuntimeConfig({}, { network: "testnet" }))).toEqual(["-y", "obyte-mcp@latest", "--network", "testnet"]);
   });
 
   it("emits per-network overrides", () => {
@@ -19,7 +19,7 @@ describe("install command builders", () => {
     );
     expect(commandArgs(config)).toEqual([
       "-y",
-      "obyte-mcp",
+      "obyte-mcp@latest",
       "--testnet-hub",
       "https://tn.example/api",
       "--testnet-token-registry",
@@ -31,7 +31,7 @@ describe("install command builders", () => {
     const invocation = installInvocation("claude-code", buildRuntimeConfig({}, {}), "obyte");
     expect(invocation).toEqual({
       command: "claude",
-      args: ["mcp", "add", "--transport", "stdio", "obyte", "--", "npx", "-y", "obyte-mcp"]
+      args: ["mcp", "add", "--transport", "stdio", "obyte", "--", "npx", "-y", "obyte-mcp@latest"]
     });
   });
 
@@ -39,7 +39,7 @@ describe("install command builders", () => {
     const invocation = installInvocation("codex", buildRuntimeConfig({}, { network: "testnet" }), "obyte");
     expect(invocation).toEqual({
       command: "codex",
-      args: ["mcp", "add", "obyte", "--", "npx", "-y", "obyte-mcp", "--network", "testnet"]
+      args: ["mcp", "add", "obyte", "--", "npx", "-y", "obyte-mcp@latest", "--network", "testnet"]
     });
   });
 
@@ -47,12 +47,12 @@ describe("install command builders", () => {
     const invocation = installInvocation("vscode", buildRuntimeConfig({}, {}), "obyte")!;
     expect(invocation.command).toBe("code");
     expect(invocation.args[0]).toBe("--add-mcp");
-    expect(JSON.parse(invocation.args[1]!)).toEqual({ name: "obyte", command: "npx", args: ["-y", "obyte-mcp"] });
+    expect(JSON.parse(invocation.args[1]!)).toEqual({ name: "obyte", command: "npx", args: ["-y", "obyte-mcp@latest"] });
   });
 
   it("has no CLI invocation for claude-desktop (file-based)", () => {
     expect(installInvocation("claude-desktop", buildRuntimeConfig({}, {}), "obyte")).toBeUndefined();
-    expect(serverEntry(buildRuntimeConfig({}, {}))).toEqual({ command: "npx", args: ["-y", "obyte-mcp"] });
+    expect(serverEntry(buildRuntimeConfig({}, {}))).toEqual({ command: "npx", args: ["-y", "obyte-mcp@latest"] });
   });
 
   it("has no CLI invocation for cursor (file-based) and documents its config path", () => {
@@ -62,7 +62,7 @@ describe("install command builders", () => {
     expect(snippet).toContain("~/.cursor/mcp.json");
     expect(snippet).toContain('"mcpServers"');
     expect(JSON.parse(snippet.slice(snippet.indexOf("{"), snippet.lastIndexOf("}") + 1))).toEqual({
-      mcpServers: { obyte: { command: "npx", args: ["-y", "obyte-mcp"] } }
+      mcpServers: { obyte: { command: "npx", args: ["-y", "obyte-mcp@latest"] } }
     });
   });
 

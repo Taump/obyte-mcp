@@ -22,5 +22,5 @@ elif [ -f "$root_dir/package.json" ] && command -v npm >/dev/null 2>&1; then
   node "$root_dir/dist/index.js" install "$@"
 else
   # No checkout: use the published package.
-  npx -y obyte-mcp install "$@"
+  npx -y obyte-mcp@latest install "$@"
 fi

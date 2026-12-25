@@ -69,7 +69,7 @@ function reportSummary(results: StepResult[], config: RuntimeConfig, serverName:
   const changed = results.filter((result) => result.status === "installed");
   if (changed.length > 0) {
     out(`\nRestart ${changed.map((result) => result.client).join(", ")} to load the server, then verify with:`);
-    out(`  npx -y obyte-mcp doctor`);
+    out(`  npx -y obyte-mcp@latest doctor`);
     return;
   }
 

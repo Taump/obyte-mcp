@@ -1,6 +1,6 @@
 {
   "name": "obyte-mcp",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "mcpName": "io.github.Taump/obyte-mcp",
   "description": "Local stdio MCP server for querying Obyte mainnet and testnet hubs.",
   "type": "module",

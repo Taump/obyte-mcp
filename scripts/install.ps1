@@ -24,5 +24,5 @@ if (Test-Path $dist) {
     Pop-Location
   }
 } else {
-  npx -y obyte-mcp install @args
+  npx -y obyte-mcp@latest install @args
 }

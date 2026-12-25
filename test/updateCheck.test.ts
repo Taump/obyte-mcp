@@ -13,6 +13,7 @@ describe("updateCheck", () => {
     const status = await checkForUpdate(registryFetch("99.0.0"), {});
     expect(status).toMatchObject({ current: PACKAGE_VERSION, latest: "99.0.0", update_available: true });
     expect(status.note).toContain("99.0.0");
+    expect(status.note).toContain("change obyte-mcp to obyte-mcp@latest");
   });
 
   it("reports up to date for the same version", async () => {

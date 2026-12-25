@@ -4,18 +4,18 @@ Local stdio MCP server for querying Obyte from AI tools. **One server serves bot
 
 `obyte-mcp` exposes Obyte hub reads, autonomous-agent inspection, AA dry runs, and token symbol helpers to MCP clients such as Cursor, VS Code, Codex, Claude Desktop, and Claude Code.
 
-[![Add obyte-mcp to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=obyte&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9ieXRlLW1jcCJdfQ==)
-[![Install obyte-mcp in VS Code](https://img.shields.io/badge/VS_Code-Install_obyte--mcp-0098FF?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=obyte&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22obyte-mcp%22%5D%7D)
+[![Add obyte-mcp to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=obyte&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9ieXRlLW1jcEBsYXRlc3QiXX0=)
+[![Install obyte-mcp in VS Code](https://img.shields.io/badge/VS_Code-Install_obyte--mcp-0098FF?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=obyte&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22obyte-mcp%40latest%22%5D%7D)
 
 ## Quick Start
 
 Use a button above, or run the one command for your client:
 
 ```bash
-claude mcp add --transport stdio obyte -- npx -y obyte-mcp                    # Claude Code
-codex mcp add obyte -- npx -y obyte-mcp                                       # Codex CLI
-code --add-mcp '{"name":"obyte","command":"npx","args":["-y","obyte-mcp"]}'   # VS Code
-npx -y obyte-mcp install                                                      # every client on this machine
+claude mcp add --transport stdio obyte -- npx -y obyte-mcp@latest                    # Claude Code
+codex mcp add obyte -- npx -y obyte-mcp@latest                                       # Codex CLI
+code --add-mcp '{"name":"obyte","command":"npx","args":["-y","obyte-mcp@latest"]}'   # VS Code
+npx -y obyte-mcp@latest install                                                      # every client on this machine
 ```
 
 Needs Node.js `>=20`. Nothing else to configure: no account, no API key, no per-network setup -
@@ -38,21 +38,21 @@ client is not detected, the exact manual steps are printed instead.
 Preview first (changes nothing):
 
 ```bash
-npx -y obyte-mcp install --dry-run
+npx -y obyte-mcp@latest install --dry-run
 ```
 
 Install into every detected client:
 
 ```bash
-npx -y obyte-mcp install
+npx -y obyte-mcp@latest install
 ```
 
 Target a single client, or set the default network:
 
 ```bash
-npx -y obyte-mcp install --client vscode
-npx -y obyte-mcp install --client claude-desktop --network testnet
-npx -y obyte-mcp install --client codex --name obyte-testnet --network testnet
+npx -y obyte-mcp@latest install --client vscode
+npx -y obyte-mcp@latest install --client claude-desktop --network testnet
+npx -y obyte-mcp@latest install --client codex --name obyte-testnet --network testnet
 ```
 
 Flags: `--client vscode|cursor|codex|claude-desktop|claude-code` (default: every detected client),
@@ -65,7 +65,7 @@ From a checkout you can use the wrapper scripts (they build first if needed):
 pwsh ./scripts/install.ps1 --dry-run    # Windows
 ```
 
-Prefer copy-paste? `npx -y obyte-mcp setup` prints ready snippets for all clients without
+Prefer copy-paste? `npx -y obyte-mcp@latest setup` prints ready snippets for all clients without
 changing anything (add `--print-only --client <name>` for one).
 
 ### VS Code
@@ -79,7 +79,7 @@ changing anything (add `--print-only --client <name>` for one).
     "obyte": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "obyte-mcp"]
+      "args": ["-y", "obyte-mcp@latest"]
     }
   }
 }
@@ -91,7 +91,7 @@ VS Code uses `servers` (not `mcpServers`) and requires `"type": "stdio"`.
 
 Cursor has no MCP CLI, so `obyte-mcp install --client cursor` writes its config file directly
 (backing the old one up to `*.bak` and keeping your other servers). The
-[button at the top](https://cursor.com/install-mcp?name=obyte&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9ieXRlLW1jcCJdfQ==) does the same in one click. To do it by hand, edit
+[button at the top](https://cursor.com/install-mcp?name=obyte&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9ieXRlLW1jcEBsYXRlc3QiXX0=) does the same in one click. To do it by hand, edit
 `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project) and restart Cursor:
 
 ```json
@@ -99,7 +99,7 @@ Cursor has no MCP CLI, so `obyte-mcp install --client cursor` writes its config 
   "mcpServers": {
     "obyte": {
       "command": "npx",
-      "args": ["-y", "obyte-mcp"]
+      "args": ["-y", "obyte-mcp@latest"]
     }
   }
 }
@@ -113,7 +113,7 @@ Cursor has no MCP CLI, so `obyte-mcp install --client cursor` writes its config 
 ```toml
 [mcp_servers.obyte]
 command = "npx"
-args = ["-y", "obyte-mcp"]
+args = ["-y", "obyte-mcp@latest"]
 ```
 
 ### Claude Desktop
@@ -127,7 +127,7 @@ servers). To do it by hand, edit `claude_desktop_config.json` and restart Claude
   "mcpServers": {
     "obyte": {
       "command": "npx",
-      "args": ["-y", "obyte-mcp"]
+      "args": ["-y", "obyte-mcp@latest"]
     }
   }
 }
@@ -144,7 +144,7 @@ Config paths:
 `obyte-mcp install --client claude-code` runs:
 
 ```bash
-claude mcp add --transport stdio obyte -- npx -y obyte-mcp
+claude mcp add --transport stdio obyte -- npx -y obyte-mcp@latest
 ```
 
 The `--` before `npx` is required. Without it, Claude Code can parse server flags such as
@@ -308,40 +308,56 @@ The server checks the npm registry once per process (3s timeout, fail-silent, di
 - `obyte-mcp doctor` prints an `update` check line (informational, never fails doctor).
 - On startup an `update_available` diagnostic is written to stderr (visible in client MCP logs).
 
-Users who keep the default unpinned `npx -y obyte-mcp` config get new versions automatically on
-the next client restart — the notification mostly matters for pinned versions, `.mcpb` bundles,
-and global installs. Watch the GitHub repo (Releases) for changelogs.
+Configs that run `obyte-mcp@latest` get new versions on the next client restart - the notification
+mostly matters for pinned versions, `.mcpb` bundles, and global installs. Watch the GitHub repo
+(Releases) for changelogs.
 
 ### How to update
 
-The server runs through `npx`, which resolves the latest published version. How to move to a
-newer release depends on how it is registered:
+How to move to a newer release depends on how the server is registered:
 
-- **npx-based configs (default in every snippet above).** `npx` caches packages. Clear the cache
-  so the next launch fetches the newest version, then restart the client:
+- **`obyte-mcp@latest` (default in every snippet above).** Restart the client; `npx` looks up the
+  latest published version on every launch.
 
-  ```bash
-  npx -y obyte-mcp@latest --version     # fetch + print the newest version
-  npm cache clean --force               # optional: force-drop the npx cache
-  ```
+- **`obyte-mcp` without `@latest` (snippets from older releases).** Usually updates on restart too,
+  but `npx` can keep running an old copy: with early npm 9 releases, when `obyte-mcp` is installed
+  globally, or when the client starts in a folder that has its own copy (such as a checkout of this
+  repo). If that happens, see [Still on the old version?](#still-on-the-old-version).
 
-  You can also pin a version in your config, e.g. `["-y", "obyte-mcp@0.1.2"]`, and bump it when
-  you want to update.
-
-- **Claude Desktop / Claude Code / VS Code / Codex.** Nothing to re-register — they call the same
-  `npx` command. Just refresh the package as above and restart the client. To re-run the
-  installer (for example after changing flags), use `--name` to overwrite the same entry:
-
-  ```bash
-  npx -y obyte-mcp@latest install
-  ```
+- **Pinned version**, e.g. `["-y", "obyte-mcp@0.3.2"]`. Bump the version in the config and restart.
 
 - **`.mcpb` bundle.** Rebuild the bundle from the new source (`npm ci --omit=dev && npm run
   bundle`) and re-install the new `obyte-mcp.mcpb` in Claude; it replaces the previous version.
 
 - **Global install (if you used `npm i -g obyte-mcp`).** `npm update -g obyte-mcp`.
 
-Check what you are running with `npx -y obyte-mcp --version` and `npx -y obyte-mcp doctor`.
+### Still on the old version?
+
+Ask your agent *"which obyte-mcp version is running?"* - `obyte_get_network_info` returns it as
+`update.current`, next to `update.latest`. (`npx -y obyte-mcp@latest --version` only shows the newest
+published version, not the one your client started.)
+
+1. **Quit the client completely and open it again.** Closing the window or starting a new chat can
+   leave the old server process running.
+
+2. **Switch the config to `obyte-mcp@latest`.** Keep any flags you added, such as `--network testnet`.
+
+   | Client | What to do |
+   |---|---|
+   | Claude Code | `claude mcp remove obyte`, then `claude mcp add --transport stdio obyte -- npx -y obyte-mcp@latest`. Add `-s user` to both if the entry is in the user scope (`claude mcp get obyte` shows it) |
+   | Codex CLI | `codex mcp add obyte -- npx -y obyte-mcp@latest` (replaces the old entry) |
+   | VS Code | In `.vscode/mcp.json` or your user MCP config, set `"args": ["-y", "obyte-mcp@latest"]` |
+   | Cursor | The same `args` in `~/.cursor/mcp.json` or `.cursor/mcp.json`, or run `npx -y obyte-mcp@latest install --client cursor` |
+   | Claude Desktop | The same `args` in `claude_desktop_config.json`, or run `npx -y obyte-mcp@latest install --client claude-desktop` |
+   | `.mcpb` bundle | Install the new `.mcpb` file; `npx` is not involved |
+   | Any other client | Find the `obyte` entry in its MCP config and set the same `args` |
+
+3. **Update or remove a global copy**, if you have one: `npm ls -g obyte-mcp` shows it,
+   `npm update -g obyte-mcp` updates it.
+
+4. **Clear the `npx` cache** if nothing else helped: delete the `_npx` folder inside the path printed
+   by `npm config get cache`, then restart the client. It only holds packages that `npx` downloads
+   again when needed. `npm cache clean --force` does not clear it.
 
 ## Recommended Tools
 
@@ -423,7 +439,7 @@ On testnet, configure a registry if you need symbol lookups (or pass `token_regi
 per call):
 
 ```bash
-npx -y obyte-mcp --testnet-token-registry YOUR_TESTNET_REGISTRY_AA
+npx -y obyte-mcp@latest --testnet-token-registry YOUR_TESTNET_REGISTRY_AA
 ```
 
 ## Tool Behavior
@@ -628,7 +644,7 @@ Ask your MCP client:
 Run against the published package:
 
 ```bash
-npx -y @modelcontextprotocol/inspector npx -y obyte-mcp
+npx -y @modelcontextprotocol/inspector npx -y obyte-mcp@latest
 ```
 
 Run against a local build:
@@ -663,8 +679,8 @@ and npm ownership is verified through the `mcpName` field in `package.json`:
 }
 ```
 
-The matching registry metadata is in `server.json`. Publish a new npm version, then use
-`mcp-publisher`:
+The matching registry metadata is in `server.json`. GitHub Actions publishes both on every version
+bump (see the release checklist). To do it by hand:
 
 ```bash
 npm run typecheck
@@ -737,18 +753,22 @@ Project structure:
 themselves). `npm test` fails if they ever drift, and `npm publish` re-syncs before packing.
 
 ```bash
-npm version 0.3.0    # bump package.json, sync manifest.json + server.json, commit, tag
-npm publish          # prepublishOnly: sync + typecheck + test + build
+npm version 0.4.0        # bump package.json, sync manifest.json + server.json, commit, tag
+git push --follow-tags   # GitHub Actions publishes to npm, then to the MCP Registry
 ```
+
+The release runs in `.github/workflows/publish-mcp-registry.yml` without stored tokens: npm accepts
+it through Trusted Publishing, configured in the package settings on npmjs.com for this repository
+and that exact workflow file name. Versions already on npm or in the registry are skipped, so a
+failed run is safe to re-run. `npm publish` from a logged-in machine still works as a fallback.
 
 Editing `package.json` by hand works too - run `npm run sync-version` (or just publish, which does
 it for you). `npm run sync-version -- --check` reports drift without writing.
 
-Publishing to npm only reaches users whose config is the unpinned `npx -y obyte-mcp` (all snippets
-above). The other channels have to be refreshed explicitly:
+Publishing to npm only reaches users whose config runs `obyte-mcp@latest` (all snippets above) or
+is otherwise unpinned. The `.mcpb` bundle has to be refreshed explicitly:
 
 ```bash
-mcp-publisher publish    # MCP registry entry is version-pinned
 npm run bundle           # rebuild obyte-mcp.mcpb, then attach it to the GitHub release
 ```
 
